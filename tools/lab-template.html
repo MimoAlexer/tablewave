@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Tablewave · A shallow-water lab</title>
+<style>
+:root{--ink:#102f39;--dim:#455f64;--line:#c6d6d5;--bg:#f4f6f1;--water:#076575;--light:#d2eeea;--tangerine:#b44b21;--panel:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(1180px,94vw);margin:0 auto 38px}
+header,.row,nav,.buttons,.legend,.rule{display:flex;align-items:center;gap:14px}
+header,.between{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding:20px 0 16px}
+.brand{display:flex;align-items:center;gap:11px;font-size:22px;font-weight:750;letter-spacing:-.7px}
+.brand svg{width:38px;color:var(--water)}
+small,.subtle{color:var(--dim);font-size:13px}
+.eyebrow{color:var(--water);font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:1.5px}
+.intro{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.7rem,3.5vw,2.8rem);font-weight:670;letter-spacing:-.05em;line-height:1.15}
+h2{font-size:19px;letter-spacing:-.4px;line-height:1.25;font-weight:700}
+button,input{font:inherit;cursor:pointer;accent-color:var(--water)}
+button{font-size:14px;font-weight:650;color:var(--ink);border:1px solid var(--line);background:var(--panel);padding:9px 14px;border-radius:7px;white-space:nowrap;min-height:40px}
+button:hover{border-color:var(--water)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #d3823b;outline-offset:3px}
+button[aria-pressed=true],#play{color:#fff;background:var(--water);border-color:var(--water)}
+nav{gap:5px;flex-wrap:wrap}
+#caption{max-width:105ch;min-height:2.8em;font-size:15px;color:var(--dim)}
+.layout{display:grid;grid-template-columns:minmax(300px,.93fr) minmax(390px,1.33fr);background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.view,.analysis{padding:22px 24px}
+.view{border-right:1px solid var(--line)}
+.field{position:relative;margin:15px 0 10px;aspect-ratio:1;touch-action:pan-y;cursor:crosshair;overflow:hidden;border-radius:4px;background:#163e60}
+#map{width:100%;height:100%;display:block;image-rendering:pixelated}
+.line,.cursor{position:absolute;pointer-events:none}
+.line{left:0;right:0;border-top:1.5px dashed white;filter:drop-shadow(0 1px 1px #163e60)}
+.cursor{top:0;bottom:0;width:1px;background:#fffd;box-shadow:0 0 2px #08233f}
+#dot{position:absolute;width:11px;height:11px;border:2px solid white;transform:translate(-50%,-50%);background:#172f46;border-radius:50%;pointer-events:none}
+.rule{gap:10px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.scale{flex:1;height:10px;border-radius:3px;background:linear-gradient(90deg,#0a1538,#1a4671,#148394,#60cbaf,#fff1a5)}
+#scale-note{display:block;margin-top:5px;font-size:12px}
+.legend{font-size:12px;gap:14px;flex-wrap:wrap;color:var(--dim)}
+.swatch{display:inline-block;width:23px;vertical-align:middle;border-top:3px solid var(--water);margin-right:5px}
+.dash{border-top:2px dashed var(--tangerine)}
+#profile{display:block;width:100%;aspect-ratio:2.19;touch-action:pan-y;cursor:crosshair;margin-top:6px}
+#probe{width:100%;margin:4px 0 0;display:block}
+.reading{display:flex;gap:15px;align-items:baseline;flex-wrap:wrap;font-size:13px;padding:7px 0}
+.reading b,output,.mono,.metrics strong{font-variant-numeric:tabular-nums}
+#exact-reading{color:var(--tangerine)}
+.metrics{border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:13px 0 11px;margin-top:7px}
+.metrics strong{font-size:clamp(18px,2vw,25px);font-weight:600;letter-spacing:-.5px;display:block}
+.metrics small{display:block;font-size:12px}
+#explain{font-size:14px;color:var(--dim);line-height:1.42;margin-top:5px}
+.tools{border-top:1px solid var(--line);grid-column:1/-1;padding:14px 22px;display:flex;gap:16px;align-items:center;background:#f8fbfa}
+.buttons{gap:6px}
+#play{min-width:81px}
+#time{min-width:60px;flex:1;margin:0}
+#clock{font-size:20px;font-weight:650;min-width:77px;white-space:nowrap;letter-spacing:-.4px}
+#frame{font-size:13px;white-space:nowrap;color:var(--dim)}
+.foot{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:20px 0}
+.foot p{font-size:14px;color:var(--dim);margin-top:6px}
+summary{font-weight:650;cursor:pointer}
+details{padding-top:14px;border-top:1px solid var(--line)}
+details p{margin:9px 0;font-size:14px;max-width:100ch}
+code{font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:930px){.intro{align-items:flex-start;flex-direction:column;gap:12px}.view,.analysis{padding:15px}.layout{grid-template-columns:1fr 1.32fr}.analysis .between{align-items:flex-start;flex-direction:column;gap:5px}.metrics{padding:10px 0}.metrics small{font-size:11px}.reading{gap:8px}.tools{padding:13px 15px}.field{margin-top:15px}#caption{margin-bottom:12px;min-height:0}}
+@media(max-width:710px){main{width:min(94vw,560px)}.layout{display:flex;flex-direction:column}.view{order:1;border:0}.tools{order:2;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--line)}.analysis{order:3}.field{max-width:400px;margin:12px auto}.rule{max-width:400px;margin:auto}#time{order:5;flex:1 1 100%}#clock{margin-left:auto}.buttons button{padding:8px 10px}.foot{grid-template-columns:1fr;gap:14px}.intro{padding-top:15px}nav button{font-size:13px;padding:8px 10px}header{padding:12px 0}.brand{font-size:20px}.eyebrow{font-size:10px;letter-spacing:1px}#frame{display:none}.metrics strong{font-size:18px}.metrics small{font-size:12px}.legend{gap:10px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<noscript><style>
+.intro nav,#caption,.layout,.foot,details{display:none}
+.snapshots{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-top:18px}
+.snapshots figure{margin:0}.snapshots img{width:100%;image-rendering:pixelated}
+</style></noscript>
+</head>
+<body>
+<main>
+<header><div class="brand"><svg viewBox="0 0 40 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 8Q11 0 20 8T38 8 M2 16Q11 8 20 16T38 16 M2 24Q11 16 20 24T38 24"/></svg>Tablewave</div><span class="eyebrow">Shallow-water lab</span></header>
+<div class="intro"><h1>Waves in a one-metre tray</h1>
+<nav aria-label="Experiment">
+<button data-scene="ripple" aria-pressed="true">Ripple</button>
+<button data-scene="dam" aria-pressed="false">Wet dam break</button>
+<button data-scene="dry" aria-pressed="false">Dry dam break</button>
+</nav></div>
+<p id="caption"></p>
+<div class="layout">
+<section class="view">
+<div class="row between"><h2>Depth from above</h2><span id="grid" class="subtle"></span></div>
+<div class="field" id="field"><img id="map" draggable="false" alt="Computed water depth in the square tray"><div class="line" id="cut"></div><div class="cursor" id="cursor"></div><div id="dot"></div></div>
+<div class="rule"><span id="low"></span><div class="scale"></div><span id="high"></span></div>
+<small id="scale-note"></small>
+</section>
+<section class="analysis">
+<div class="row between"><h2>Depth across the tray</h2><div class="legend"><span><i class="swatch"></i>Simulation</span><span id="ideal-key"><i class="swatch dash"></i>Exact solution</span></div></div>
+<svg id="profile" viewBox="0 0 600 274" role="img" aria-label="Depth in millimetres against x in metres"></svg>
+<input type="range" id="probe" min="0" step="1" aria-label="Move the depth probe along the cross-section">
+<div class="reading"><span id="location" class="mono"></span><b id="sample"></b><span id="exact-reading" class="mono"></span></div>
+<div class="metrics"><div><small>Volume</small><strong id="volume"></strong></div><div><small>Energy remaining</small><strong id="energy"></strong></div><div><small id="metric-title"></small><strong id="metric"></strong></div></div>
+<p id="explain"></p>
+</section>
+<div class="tools">
+<div class="buttons"><button id="play">Play</button><button id="back" aria-label="Previous frame">−1</button><button id="forward" aria-label="Next frame">+1</button><button id="reset">Reset</button></div>
+<input type="range" id="time" min="0" step="1" aria-label="Simulation time">
+<output id="clock" for="time"></output><span id="frame" class="mono"></span>
+</div>
+</div>
+<div class="foot">
+<section><h2>Read the section</h2><p id="guide"></p></section>
+<section><h2>Check the calculation</h2><p id="checks"></p></section>
+</div>
+<details><summary>How the experiment works</summary>
+<p>Each frame comes from the Rust finite-volume solver. The walls reflect, the bottom is flat and gravity is 9.81 m/s². The model tracks water depth and two components of discharge. The Rusanov flux moves water between adjacent cells. Its numerical diffusion smooths peaks and spreads sharp fronts.</p>
+<p>The time step obeys Δt = 0.80 / (Aₓ/Δx + Aᵧ/Δy), shortened at frame boundaries. Each A is the grid maximum of absolute directional velocity plus √(gh). The centre cut uses the nearest row on or above the middle. Depth colours saturate at the scale limits. The profile retains the full height range.</p>
+<p>Energy remaining is the fraction of the original kinetic plus free-surface energy above the still-water state. A shock can dissipate energy even in the exact solution. Relative depth error is the sum of absolute differences from exact cell averages divided by the sum of the exact depths. The gate solutions stop when the first wave reaches a wall.</p>
+<p>In the dry experiment, compare the true front with the 1 mm contour. The measured contour is the right face of the last cell deeper than 1 mm. The exact contour uses the continuous fan profile. Tiny positive traces can reach much farther. A reading below 0.001 mm is marked separately from a dry cell.</p>
+<p>The tray is synthetic. The plots illustrate the equations and their discretization. This file works offline. Generate it with <code>python3 tools/lab.py</code> after building the release executable. Reproduce the selected sequence with <code id="command"></code>.</p>
+</details>
+<noscript><p>Depth at @@SAMPLE@@ s. Enable JavaScript to explore all saved frames.</p><div class="snapshots">@@SNAPSHOTS@@</div></noscript>
+</main>
+<script id="data" type="application/json">@@PAYLOAD@@</script>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const data=JSON.parse(byId("data").textContent);
+const scenes=Array.from(document.querySelectorAll("[data-scene]"));
+const N=data.size, last=data.count-1;
+const descriptions={
+ ripple:"A 12 mm Gaussian bump starts at rest in 40 mm of water. Follow the outward ring and the dip it leaves at the centre.",
+ dam:"A gate separates 80 mm of water from 20 mm. After the gate lifts, a rarefaction spreads left and a shock moves right.",
+ dry:"The left half starts 80 mm deep and the right half is empty. After the gate lifts, water spreads into a widening fan."
+};
+let scene="ripple", frame=Math.round(0.25*last), probe=Math.floor(N*0.64);
+let playing=false, playStart=0, request=0;
+const position=i=>(i+0.5)/N;
+const step=i=>Math.max(0,Math.min(last,i));
+const xpos=i=>46+538*position(i);
+const fixed=(v,k)=>Number(v).toFixed(k);
+const depth=h=>h>0 && h<0.001?"<0.001 mm":fixed(h,3)+" mm";
+const percent=v=>v===null?"—":fixed(v*100,1)+"%";
+const profile=byId("profile");
+byId("grid").textContent=N+" × "+N+" cells";
+byId("time").max=last;
+byId("probe").max=N-1;
+const cutRow=position(Math.floor(N/2));
+byId("cut").style.top=byId("dot").style.top=100*(1-cutRow)+"%";
+function drawProfile(f){
+  const [ymin,ymax,ticks]=scene==="ripple"?[34,54,[35,40,45,50]]:[0,84,[0,20,40,60,80]];
+  const y=h=>230-203*(h-ymin)/(ymax-ymin);
+  const X=i=>fixed(xpos(i),2);
+  const Y=v=>fixed(y(v),2);
+  const path=series=>series.map((v,i)=>(i?"L":"M")+X(i)+" "+Y(v)).join("");
+  let svg='<g font-size="14" fill="#455f64" font-family="system-ui,sans-serif">';
+  svg+='<text x="12" y="15">mm</text>';
+  for(const t of ticks){
+    svg+='<line x1="46" x2="584" y1="'+y(t)+'" y2="'+y(t)+'" stroke="#d6e1df"/>';
+    svg+='<text x="34" y="'+(y(t)+5)+'" text-anchor="end">'+t+'</text>';
+  }
+  for(let i=0;i<=4;i++){
+    const x=46+538*i/4;
+    svg+='<line x1="'+x+'" x2="'+x+'" y1="27" y2="230" stroke="#e1e8e6"/>';
+    svg+='<text x="'+x+'" y="253" text-anchor="'+(i===4?"end":i===0?"start":"middle")+'">'+(i===4?"1 m":i/4)+'</text>';
+  }
+  const p=path(f.h);
+  svg+='<path d="'+p+'L'+X(N-1)+' 230L'+X(0)+' 230Z" fill="#d2eeea"/>';
+  svg+='<path d="'+p+'" stroke="#076575" stroke-width="3" fill="none" stroke-linejoin="round"/>';
+  if(f.exact)svg+='<path d="'+path(f.exact)+'" stroke="#b44b21" stroke-width="2.3" fill="none" stroke-dasharray="6 4"/>';
+  svg+='<line stroke="#233c48" stroke-width="1.25" stroke-dasharray="3 4" x1="'+X(probe)+'" x2="'+X(probe)+'" y1="27" y2="230"/>';
+  if(f.exact)svg+='<circle fill="#b44b21" cx="'+X(probe)+'" cy="'+Y(f.exact[probe])+'" r="4"/>';
+  svg+='<circle stroke="white" stroke-width="2" fill="#076575" cx="'+X(probe)+'" cy="'+Y(f.h[probe])+'" r="5.5"/></g>';
+  profile.innerHTML=svg;
+}
+function refreshProbe(){
+  const f=data.scenes[scene][frame];
+  const x=position(probe);
+  byId("probe").value=probe;
+  byId("probe").setAttribute("aria-valuetext",fixed(x,4)+" metres, depth "+depth(f.h[probe]).replace("<","less than ").replace(" mm"," millimetres"));
+  byId("cursor").style.left=byId("dot").style.left=100*x+"%";
+  byId("location").textContent="x = "+fixed(x,3)+" m";
+  byId("sample").textContent=depth(f.h[probe]);
+  byId("exact-reading").textContent=f.exact?"Exact "+depth(f.exact[probe]):"";
+  byId("ideal-key").hidden=!f.exact;
+  drawProfile(f);
+}
+function show(idx){
+  frame=step(idx);
+  const f=data.scenes[scene][frame];
+  const ring=scene==="ripple";
+  byId("time").value=frame;
+  byId("time").setAttribute("aria-valuetext",fixed(f.time,3)+" seconds");
+  byId("map").src="data:image/png;base64,"+f.image;
+  byId("clock").textContent=fixed(f.time,3)+" s";
+  byId("frame").textContent="Frame "+(frame+1)+" / "+data.count;
+  byId("volume").textContent=fixed(f.volume,3)+" L";
+  byId("energy").textContent=percent(f.energy);
+  byId("metric-title").textContent=f.exact?"Depth error (L¹)":"Depth range";
+  byId("metric").textContent=f.exact?percent(f.err):fixed(f.max-f.min,2)+" mm";
+  byId("checks").textContent=f.steps+" steps completed. The most recent Courant number is "+fixed(f.cfl,3)+" (limit 0.800). Relative volume drift is "+(f.drift===0?"zero at displayed precision":f.drift.toExponential(2))+".";
+  let story;
+  if(ring){
+    story="Depth runs from "+fixed(f.min,2)+" to "+fixed(f.max,2)+" mm. Kinetic energy accounts for "+percent(f.kinetic)+" of the initial disturbance energy.";
+  }else if(f.exact){
+    if(frame===0){
+      story="The gate starts at x = 0.500 m. Press Play to release it.";
+    }else if(scene==="dam"){
+      story="The exact shock is at x = "+fixed(f.front,3)+" m. The numerical scheme spreads the jump over several cells.";
+    }else{
+      story="The exact dry front is at x = "+fixed(f.front,3)+" m. The 1 mm contour reaches "+fixed(f.edge_mm,3)+" m in the simulation and "+fixed(f.ideal_mm,3)+" m in the exact solution.";
+    }
+  }else{
+    story="A wave has reached a wall. The early-time solution no longer applies, so the exact curve and error are hidden.";
+  }
+  byId("explain").textContent=story;
+  refreshProbe();
+}
+function select(name){
+  scene=name;
+  const ring=name==="ripple";
+  scenes.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.scene===name)));
+  byId("caption").textContent=descriptions[name];
+  byId("low").textContent=ring?"≤37 mm":"0 mm";
+  byId("high").textContent=ring?"≥43 mm":"≥80 mm";
+  byId("scale-note").textContent=ring?"The narrow colour scale makes small ripples visible.":"The colour scale stays fixed through the whole sequence.";
+  byId("guide").textContent="The dashed line follows the row at y = "+fixed(cutRow,3)+" m. Select a horizontal position on the map or graph, or move the probe slider. Playback runs at one fifth of simulated speed.";
+  byId("command").textContent="tablewave demo "+scene+" --size "+N+" --duration 0.8 --frames "+data.count+" --out frames-"+scene;
+  show(frame);
+}
+function pause(){
+  playing=false;
+  cancelAnimationFrame(request);
+  byId("play").textContent="Play";
+}
+function tick(now){
+  if(!playing)return;
+  const next=Math.max(frame,step(Math.floor((now-playStart)*last/4000)));
+  if(next!==frame)show(next);
+  if(frame===last){pause();return;}
+  request=requestAnimationFrame(tick);
+}
+byId("play").addEventListener("click",()=>{
+  if(playing){pause();return;}
+  if(frame===last)show(0);
+  playStart=performance.now()-4000*frame/last;
+  playing=true;
+  byId("play").textContent="Pause";
+  request=requestAnimationFrame(tick);
+});
+for(const id of ["back","forward","reset"]){
+  byId(id).addEventListener("click",()=>{pause();show(id==="reset"?0:frame+(id==="back"?-1:1));});
+}
+byId("time").addEventListener("input",e=>{pause();show(Number(e.target.value));});
+byId("probe").addEventListener("input",e=>{probe=Number(e.target.value);refreshProbe();});
+scenes.forEach(b=>b.addEventListener("click",()=>{pause();select(b.dataset.scene);}));
+for(const el of [byId("field"),profile]){
+  el.addEventListener("pointerdown",e=>{
+    const box=el.getBoundingClientRect();
+    let x=(e.clientX-box.left)/box.width;
+    if(el===profile)x=(x*600-46)/538;
+    probe=Math.max(0,Math.min(N-1,Math.floor(x*N)));
+    refreshProbe();
+  });
+}
+select("ripple");
+</script>
+</body>
+</html>

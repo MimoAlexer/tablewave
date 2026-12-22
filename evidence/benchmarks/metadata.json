@@ -1,0 +1,97 @@
+{
+  "program": "tablewave 1.1.0",
+  "executable_sha256": "953674088743939f360e6f5788081b445bf2f7d386644774e0b1ba20b043a561",
+  "rustc_on_path": "rustc 1.85.1 (4eb161250 2025-03-15)\nbinary: rustc\ncommit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181\ncommit-date: 2025-03-15\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.1\nLLVM version: 19.1.7",
+  "cargo_on_path": "cargo 1.85.1 (d73d2caf9 2024-12-31)",
+  "os": "Linux",
+  "arch": "x86_64",
+  "processor": "AMD EPYC 9V74 80-Core Processor",
+  "allowed_logical_cpus": 9,
+  "start_utc": "2026-12-19T20:40:28+00:00",
+  "jobs": [
+    [
+      "ripple",
+      16,
+      120
+    ],
+    [
+      "ripple",
+      128,
+      60
+    ],
+    [
+      "ripple",
+      512,
+      30
+    ],
+    [
+      "ripple",
+      1024,
+      20
+    ],
+    [
+      "ripple",
+      128,
+      2
+    ],
+    [
+      "dam",
+      16,
+      120
+    ],
+    [
+      "dam",
+      128,
+      60
+    ],
+    [
+      "dam",
+      512,
+      30
+    ],
+    [
+      "dam",
+      1024,
+      20
+    ],
+    [
+      "dam",
+      128,
+      2
+    ],
+    [
+      "dry",
+      16,
+      120
+    ],
+    [
+      "dry",
+      128,
+      60
+    ],
+    [
+      "dry",
+      512,
+      30
+    ],
+    [
+      "dry",
+      1024,
+      20
+    ],
+    [
+      "dry",
+      128,
+      2
+    ]
+  ],
+  "workers": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "batches": 1,
+  "runs": 5,
+  "seed": 20261219
+}
